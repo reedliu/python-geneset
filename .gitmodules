@@ -1,0 +1,3 @@
+[submodule "vendor/fstlib"]
+	path = vendor/fstlib
+	url = https://github.com/fstpackage/fstlib.git

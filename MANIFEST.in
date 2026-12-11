@@ -1,0 +1,6 @@
+include src/geneset/_fst.cpp
+include vendor/fstlib/LICENSE
+recursive-include vendor/fstlib/lib/fst *.h *.cpp LICENSE
+recursive-include vendor/fstlib/lib/fsttable *.h *.cpp
+recursive-include vendor/fstlib/ext/lz4 *.h *.c LICENSE
+recursive-include vendor/fstlib/ext/zstd *.h *.c LICENSE
