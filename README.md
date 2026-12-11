@@ -36,7 +36,7 @@ Use `find_sets()` to check supported species and categories. For GO, choose `ont
 
 ## Use the sets in GSEApy
 
-Pass `sets.as_dict()` as the `gene_sets` argument to GSEApy, or export a GMT file. The GMT export writes a JSON sidecar with the release, organism and gene ID type.
+For local ORA with numeric NCBI Gene IDs, follow the guide to align ID types across the query, pathways and background. You can also export a GMT file with a JSON sidecar that records the release, organism and gene ID type. [GSEApy example](docs/user-guide.md#3-run-enrichment-locally)
 
 ```python
 sets.write_gmt("human-reactome.gmt")

@@ -13,4 +13,4 @@ authors = [{name = "Yunze Liu"}]
 
 [project.urls]
 Homepage = "https://github.com/reedliu/python-geneset"
-Documentation = "https://reedliu.github.io/geneset/"
+Documentation = "https://github.com/reedliu/python-geneset/blob/main/docs/user-guide.md"
