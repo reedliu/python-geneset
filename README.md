@@ -1,50 +1,55 @@
 # geneset for Python
 
-Find gene sets by species and use the same published GO, KEGG and WikiPathways releases as geneset for R. The package reads the published FST snapshots with a bundled native reader and verifies their SHA-256 checksums before caching them. [R package](https://github.com/reedliu/geneset) · [User guide](https://reedliu.github.io/geneset/)
+Find gene sets for your species and use them in Python enrichment workflows. Python and R read the same published data releases, so you can use the same collections in GSEApy and Genekitr. [R package](https://github.com/reedliu/geneset) · [Database coverage](https://reedliu.github.io/geneset/libraries.html)
 
-## Install
+## Quick start
 
-Use CPython 3.9 or newer. Installation from GitHub builds the reader with your system C and C++ compiler.
+Use CPython 3.9 or newer and a C/C++ compiler to install from GitHub.
 
 ```bash
-python -m pip install "git+https://github.com/reedliu/python-geneset.git"
+python -m pip install --upgrade "git+https://github.com/reedliu/python-geneset.git"
 ```
 
-## Find and open a gene set
-
 ```python
-from geneset import find_sets, get_wiki
+from geneset import find_sets, get_reactome
 
-for collection in find_sets("human", source="wikipathway"):
-    print(collection["organism"], collection["version"], collection["id_type"])
+find_sets("human", source="reactome")
 
-sets = get_wiki("human")
-print(sets.names["WP466"])    # DNA replication
-print(sets.as_dict()["WP466"][:3])
+sets = get_reactome("human")
 print(sets.version)
+print(sets.annotation["id_type"])  # NCBI Gene
+print(list(sets.names.items())[:3])
 ```
 
-The getters select the latest published snapshot by default. `sets.members` contains `(set_id, gene_id)` pairs. Gene IDs are strings so leading zeros are preserved. Check `sets.annotation["id_type"]` before matching genes to your experiment.
+The getters open the latest published snapshot by default. Each result contains `members` as `(set_id, gene_id)` pairs, `names` as a mapping from set ID to label, and `annotation` with release information. Gene IDs are strings. Match your input and background to `annotation["id_type"]`.
 
-```python
-from geneset import get_go, get_kegg
+## Choose a database
 
-go = get_go("human", ontology="bp")
-ko = get_kegg("mouse", category="ko")
-```
+| Collections | Functions |
+| --- | --- |
+| Ontologies and pathways | `get_go()`, `get_kegg()`, `get_wiki()`, `get_reactome()` |
+| Protein families, complexes, reactions and interaction clusters | `get_interpro()`, `get_complex_portal()`, `get_rhea()`, `get_string()` |
+| Anatomy and subcellular localization | `get_bgee()`, `get_hpa()` |
+| Diseases, phenotypes and clinical signatures | `get_do()`, `get_disgenet()`, `get_ncg()`, `get_covid19()`, `get_hpo()`, `get_orphadata()` |
 
-KEGG downloads use the published snapshots. Refer to the terms and citations in the returned annotation when using those data. [KEGG data notice](https://github.com/reedliu/geneset/blob/master/inst/KEGG-NOTICE)
+Use `find_sets()` to check supported species and categories. For GO, choose `ontology="bp"`, `"cc"`, or `"mf"`. For KEGG, choose a category such as `"pathway"`, `"ko"`, or `"brite"`. NCG supports `edition="v7"` and `"v6"` and returns membership with an empty `names` dictionary. DisGeNET and NCG currently use archived collections. The original archive date is in `sets.annotation["upstream"]`. Complex Portal includes complex and evidence-code pairs in `sets.evidence`.
 
 ## Use the sets in GSEApy
 
-Pass `sets.as_dict()` as the `gene_sets` argument to GSEApy, or save a GMT file. The GMT export also saves a JSON sidecar with the source, organism, gene ID type and release.
+Pass `sets.as_dict()` as the `gene_sets` argument to GSEApy, or export a GMT file. The GMT export writes a JSON sidecar with the release, organism and gene ID type.
 
 ```python
-sets.write_gmt("human-wikipathways.gmt")
+sets.write_gmt("human-reactome.gmt")
 ```
 
-To rerun an analysis with the same release, pass its ID as `version`. Use `offline=True` to open a copy already downloaded and verified in your cache.
+## Reproduce an analysis
+
+Use `list_versions()` to look up releases for a collection. Each row includes the release ID, whether it is the default, and the available official, download and publication dates. Use `offline=True` to reopen a downloaded, checksum-verified snapshot from the local cache.
 
 ```python
-previous = get_wiki("human", version=sets.version, offline=True)
+from geneset import get_kegg, list_versions
+
+releases = list_versions("kegg", "mouse", category="ko")
+sets = get_kegg("mouse", category="ko", version=releases[0]["version"])
+previous = get_kegg("mouse", category="ko", version=sets.version, offline=True)
 ```

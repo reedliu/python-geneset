@@ -4,8 +4,9 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import URLError
 
-from geneset import GeneSets, find_sets, get_go
+from geneset import GeneSets, find_sets, get_go, get_hpo, list_versions
 from geneset import _manifest, _table
 
 
@@ -58,6 +59,66 @@ class GeneSetsTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
                     _table(fixed, file, url, cache, False)
             self.assertFalse((cache / "files" / f"{checksum}.fst").exists())
+
+    def test_versions_follow_the_getter_and_check_required_tables(self):
+        current = dict(date="2026-12-09", version="e1a6a810df70")
+        older = dict(date="2026-12-08", version="5874a23ed098")
+        missing = dict(date="2026-12-07", version="000000000000")
+        base, fallback = "https://example.org/kegg", "https://example.org/archive"
+        members, names = "ko/mmu_geneset.fst", "ko/terms_geneset_name.fst"
+
+        def manifest(release, *paths):
+            return dict(release, schema_version=1, source="kegg",
+                        files=dict.fromkeys(paths, "a" * 64))
+
+        catalog = {"aliases": {}, "databases": {"kegg": {
+            "organisms": {"mmu": "Mus musculus"}, "collections": [],
+        }}}
+        responses = {
+            base + "/latest.json": dict(manifest(current, members), releases=[missing, older]),
+            base + "/releases/2026-12-07-000000000000/manifest.json": manifest(missing),
+            base + "/releases/2026-12-08-5874a23ed098/manifest.json": manifest(older, members, names),
+            fallback + "/latest.json": manifest(current, members, names),
+        }
+
+        def fetch(url):
+            if url not in responses:
+                raise URLError("missing")
+            return json.dumps(responses[url]).encode()
+
+        with tempfile.TemporaryDirectory() as folder:
+            with patch("geneset._catalog", return_value=catalog), \
+                 patch("geneset._bases", return_value=[base, fallback]), \
+                 patch("geneset._fetch", side_effect=fetch):
+                online = list_versions("kegg", "mmu", "ko", data_dir=folder)
+                offline = list_versions("kegg", "mmu", "ko", data_dir=folder, offline=True)
+        self.assertEqual(online, offline)
+        self.assertEqual([row["version"] for row in online],
+                         ["2026-12-09-e1a6a810df70", "2026-12-08-5874a23ed098"])
+        self.assertEqual([row["latest"] for row in online], [True, False])
+
+    def test_hpo_preserves_labels_and_deduplicates_members(self):
+        raw = (
+            "hpo_id\thpo_name\tncbi_gene_id\n"
+            'HP:1\tSjögren "label"\t001\n'
+            'HP:1\tSjögren "label"\t001\n'
+            'HP:1\tSjögren "label"\t002\n'
+        ).encode()
+        manifest = dict(schema_version=1, source="hpo", date="2026-12-01",
+                        version="bd7a7c4cf4aa",
+                        files={"genes_to_phenotype.txt": hashlib.sha256(raw).hexdigest()})
+        catalog = {"aliases": {"human": "homo sapiens"}, "databases": {"hpo": {
+            "organisms": {"Homo_sapiens": "Homo sapiens"}, "collections": [],
+        }}}
+        with tempfile.TemporaryDirectory() as folder:
+            with patch("geneset._catalog", return_value=catalog), \
+                 patch("geneset._fetch", side_effect=[json.dumps(manifest).encode(), raw]):
+                current = get_hpo(data_dir=folder)
+            with patch("geneset._catalog", return_value=catalog), \
+                 patch("geneset._fetch", side_effect=AssertionError("offline fetch")):
+                pinned = get_hpo(data_dir=folder, version=current.version, offline=True)
+        self.assertEqual(pinned.members, [("HP:1", "001"), ("HP:1", "002")])
+        self.assertEqual(pinned.names, {"HP:1": 'Sjögren "label"'})
 
     def test_invalid_ontology_and_version(self):
         with self.assertRaisesRegex(ValueError, "Choose ontology"):
