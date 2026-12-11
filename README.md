@@ -1,6 +1,6 @@
 # geneset for Python
 
-Find gene sets for your species and use them in Python enrichment workflows. Python and R read the same published data releases, so you can use the same collections in GSEApy and Genekitr. [R package](https://github.com/reedliu/geneset) · [Database coverage](https://reedliu.github.io/geneset/libraries.html)
+Find gene sets for your species and use them in Python enrichment workflows. Python and R read the same published data releases, so you can use the same collections in GSEApy and Genekitr. [Python User Guide](docs/user-guide.md) · [R package](https://github.com/reedliu/geneset) · [Database coverage](https://reedliu.github.io/geneset/libraries.html)
 
 ## Quick start
 
