@@ -13,11 +13,11 @@
    | Environment name | `pypi` |
 
 2. Open **Actions → Build and publish geneset → Run workflow** on `main`. A manual run builds and tests the source distribution and wheels and saves them as artifacts. [GitHub Actions](https://github.com/reedliu/python-geneset/actions/workflows/publish.yml)
-3. After that run passes, create a GitHub release with tag `v0.3.0` on the verified commit. The tag must match the package version in `pyproject.toml`. Publishing the GitHub release builds the distributions again and uploads them using PyPI Trusted Publishing. [New GitHub release](https://github.com/reedliu/python-geneset/releases/new)
+3. After that run passes, create a GitHub release with tag `v1.0.0` on the verified commit. The tag must match the package version in `pyproject.toml`. Publishing the GitHub release builds the distributions again and uploads them using PyPI Trusted Publishing. [New GitHub release](https://github.com/reedliu/python-geneset/releases/new)
 4. Verify the release from a clean Python environment.
 
    ```bash
-   python -m pip install "geneset==0.3.0"
+   python -m pip install "geneset==1.0.0"
    python -c "from importlib.metadata import version; print(version('geneset'))"
    ```
 
