@@ -1,5 +1,7 @@
 # geneset for Python
 
+<img src="https://raw.githubusercontent.com/reedliu/python-geneset/main/docs/python-geneset-hex.svg" width="120" align="right" alt="Python-geneset hex logo" />
+
 [![PyPI](https://img.shields.io/pypi/v/geneset?logo=pypi&logoColor=white)](https://pypi.org/project/geneset/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#quick-start)
 [![GSEApy workflow](https://img.shields.io/badge/GSEApy-workflow-2B7A78)](docs/user-guide.md#3-run-enrichment-locally)
