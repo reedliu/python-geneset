@@ -21,6 +21,7 @@ __all__ = [
     "get_go", "get_kegg", "get_wiki", "get_reactome",
     "get_interpro", "get_bgee", "get_hpa", "get_rhea", "get_string", "get_complex_portal",
     "get_do", "get_disgenet", "get_ncg", "get_covid19", "get_hpo", "get_orphadata",
+    "get_msigdb", "get_enrichr", "get_mesh", "read_sets",
 ]
 
 _CATALOG = "https://reedliu.github.io/geneset/species.json"
@@ -29,7 +30,7 @@ _KEGG_BASE = "https://genekitr-geneset.oss-cn-shenzhen.aliyuncs.com/anno/geneset
 _KEGG_NAMES = "2026-12-08-c4a5396c72f3"
 _HUMAN_DISEASE = ("do", "disgenet", "ncg", "covid19_clinical", "hpo", "orphadata")
 _SOURCES = (
-    "go", "kegg", "wikipathway", "reactome",
+    "go", "kegg", "wikipathway", "reactome", "msigdb", "enrichrdb", "mesh",
     "interpro", "bgee", "hpa", "rhea", "string", "complexportal", *_HUMAN_DISEASE,
 )
 _KEGG_CATEGORIES = ("pathway", "module", "enzyme", "disease", "drug", "network", "ko", "brite")
@@ -47,9 +48,9 @@ class GeneSets:
     evidence: Optional[list[tuple[str, str]]] = None
 
     @property
-    def version(self) -> str:
-        """Full data release ID."""
-        return self.annotation["version"]
+    def version(self) -> Optional[str]:
+        """Data release ID, if available."""
+        return self.annotation.get("version")
 
     def as_dict(self) -> dict[str, list[str]]:
         """Return set IDs and unique member genes for GSEApy."""
@@ -135,14 +136,19 @@ def _matching_codes(database, organism, aliases, *, exact=False):
 def _source_key(source):
     source = source.casefold()
     source = {"wiki": "wikipathway", "complex_portal": "complexportal",
-              "covid19": "covid19_clinical"}.get(source, source)
+              "covid19": "covid19_clinical", "enrichr": "enrichrdb"}.get(source, source)
     if source not in _SOURCES:
         raise ValueError(f"Unknown source {source!r}. Choose from {', '.join(_SOURCES)}.")
     return source
 
 
-def find_sets(organism=None, source=None, category=None, *, data_dir=None, offline=False):
-    """List collections available for an organism, source or category."""
+def find_sets(organism=None, source=None, category=None, *, data_dir=None, offline=False,
+              show="collections", search=None):
+    """List collections, or search published Enrichr libraries with show="libraries"."""
+    if show == "libraries" and (source is None or _source_key(source) == "enrichrdb"):
+        return _enrichr_libraries(organism or "human", search, data_dir, offline)
+    if show != "collections":
+        raise ValueError('Use show="collections" or show="libraries" for Enrichr.')
     catalog = _catalog(_cache(data_dir), offline)
     rows = []
     sources = _SOURCES if source is None else (_source_key(source),)
@@ -361,9 +367,12 @@ def _get(source, organism, category, version, data_dir, offline):
     raise FileNotFoundError(f"No {source} {category} collection for {code} in release {requested}.")
 
 
-def list_versions(source, organism="human", category=None, *, data_dir=None, offline=False):
+def list_versions(source, organism="human", category=None, *, data_dir=None, offline=False,
+                  library=None, method=None):
     """List releases for one collection. Pass a returned version to its getter."""
     source = _source_key(source)
+    if source in ("msigdb", "enrichrdb", "mesh"):
+        return _collection_versions(source, organism, category, library, method, data_dir, offline)
     default = {"go": "bp", "kegg": "pathway", "ncg": "v7"}.get(source, "")
     category = default if category is None else category.casefold()
     choices = {"go": ("bp", "cc", "mf"), "kegg": _KEGG_CATEGORIES, "ncg": ("v6", "v7")}.get(source, ("",))
@@ -494,3 +503,13 @@ def get_ncg(edition="v7", *, version=None, data_dir=None, offline=False):
     if edition not in ("v6", "v7"):
         raise ValueError("Choose edition='v6' or 'v7'.")
     return _get("ncg", "human", edition, version, data_dir, offline)
+
+
+from ._collections import (  # Imported after the shared snapshot helpers are defined.
+    collection_versions as _collection_versions,
+    enrichr_libraries as _enrichr_libraries,
+    get_enrichr,
+    get_mesh,
+    get_msigdb,
+)
+from ._custom import read_sets

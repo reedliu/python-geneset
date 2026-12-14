@@ -126,3 +126,47 @@ sets = get_reactome("human", version=annotation["version"], offline=True)
 ```
 
 Leave out `offline=True` to download the saved release on another machine. To reproduce the printed example, use `get_reactome("human", version="2026-12-01-5a9707e2de3f")` in step 2. The default tracks new Reactome releases.
+
+## 5. Open other published collections
+
+```python
+from geneset import find_sets, get_enrichr, get_mesh, get_msigdb
+
+hallmarks = get_msigdb("human", "H")
+print(hallmarks.version)  # Official MSigDB release
+print(hallmarks.annotation.get("snapshot_version"))
+
+mesh = get_mesh("human", "A")  # MeSH Anatomy
+libraries = find_sets("human", source="enrichr", show="libraries", search="ChEA")
+chea = get_enrichr("ChEA_2016")
+```
+
+For native mouse Hallmark use `get_msigdb("mouse", "MH")`. Archived ortholog projections use human categories such as `"H"` with the target organism. Missing gene IDs in archived MSigDB projections are skipped and counted in `annotation["unmapped_rows"]` when present.
+
+MeSH defaults to the current gene2pubmed collection for human, mouse and rat. Use `find_sets(source="mesh")` to see which methods are available for other organisms. Enrichr library results include an `archive` flag. Check the gene identifiers for your chosen Enrichr library before matching your input.
+
+Use `list_versions("msigdb", "human", "H")`, `list_versions("mesh", "human", "A")`, or `list_versions("enrichr", library="ChEA_2016")` for release IDs. For an exact rerun of a native MSigDB collection, use its `snapshot_version` as the getter's `version`.
+
+## 6. Bring your own gene sets
+
+Each row of a table represents one gene in one set. Store IDs with leading zeros as text.
+
+| id | gene | name |
+| --- | --- | --- |
+| interferon | ISG15 | Interferon response |
+| interferon | MX1 | Interferon response |
+| cell_cycle | CDK1 | Cell cycle |
+
+```python
+from geneset import read_sets
+
+custom = read_sets(["my-signatures.tsv", "pathways.gmt"], organism="human", id_type="SYMBOL")
+print(custom.as_dict())
+custom.write_gmt("combined.gmt")
+```
+
+Use `read_sets("my-folder")` to read supported files at the top level of a folder. Repeated set IDs from different files get a filename prefix. A pandas DataFrame or a list of row dictionaries also works. Install the Excel extra for `.xlsx` and `.xls`. Use `sheet="Signatures"` to choose a worksheet by name or `sheet=2` for the second worksheet.
+
+```bash
+python -m pip install "geneset[excel] @ git+https://github.com/reedliu/python-geneset.git"
+```
