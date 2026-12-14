@@ -1,0 +1,9 @@
+title: Python-geneset
+description: Find, read and reproduce gene-set collections in Python.
+url: https://reedliu.github.io
+baseurl: /python-geneset
+markdown: kramdown
+highlighter: rouge
+exclude:
+  - publishing.md
+  - user-guide.md

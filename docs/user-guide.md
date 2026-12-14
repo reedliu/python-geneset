@@ -2,6 +2,8 @@
 
 Find a gene-set collection for your species, inspect its members, and save the data release you used. The examples run with the base package and include a small custom collection you can create locally.
 
+<span id="install"></span>
+
 ## 1. Install
 
 Use CPython 3.9 or newer. PyPI provides wheels for CPython 3.10–3.14 on Linux x86-64, Apple Silicon and Intel Macs, and Windows x86-64. Installing from source requires a C/C++ compiler. [PyPI](https://pypi.org/project/geneset/)
@@ -9,6 +11,8 @@ Use CPython 3.9 or newer. PyPI provides wheels for CPython 3.10–3.14 on Linux 
 ```bash
 python -m pip install --upgrade geneset
 ```
+
+<span id="find-collections"></span>
 
 ## 2. Find a collection for your species
 
@@ -26,6 +30,8 @@ Homo sapiens Homo_sapiens NCBI Gene
 ```
 
 Leave out `organism` to list all species for a source. Filter a collection with `category`, for example `find_sets("mouse", source="kegg", category="ko")`.
+
+<span id="inspect-pathways"></span>
 
 ## 3. Open a collection and inspect a pathway
 
@@ -61,6 +67,8 @@ NCBI Gene 2026-12-01-806461a1b52c
 
 Gene IDs are strings. Use the ID type recorded in `sets.annotation["id_type"]` when matching members to your own data.
 
+<span id="databases"></span>
+
 ### Available databases
 
 | Type | Functions |
@@ -72,6 +80,8 @@ Gene IDs are strings. Use the ID type recorded in `sets.annotation["id_type"]` w
 | Diseases, phenotypes and clinical signatures | `get_do()`, `get_disgenet()`, `get_ncg()`, `get_covid19()`, `get_hpo()`, `get_orphadata()` |
 
 For GO use `ontology="bp"`, `"cc"`, or `"mf"`. For MSigDB, use `get_msigdb("human", "H")` for human Hallmark or `get_msigdb("mouse", "MH")` for native mouse Hallmark. Use `find_sets("human", source="enrichr", show="libraries", search="ChEA")` to find Enrichr library names for `get_enrichr()`.
+
+<span id="reopen-release"></span>
 
 ## 4. Save and reopen a release
 
@@ -89,6 +99,8 @@ print(saved.version)
 ```
 
 Leave out `offline=True` to fetch that release on another machine. Use `list_versions("wikipathway", "human")` to see other releases. For native MSigDB, pass the recorded `snapshot_version` to the getter to reopen the exact published files.
+
+<span id="custom-gene-sets"></span>
 
 ## 5. Read your own gene sets
 

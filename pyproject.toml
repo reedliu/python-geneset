@@ -19,4 +19,4 @@ geneset = ["enrichr-archive-libraries.json"]
 
 [project.urls]
 Homepage = "https://github.com/reedliu/python-geneset"
-Documentation = "https://github.com/reedliu/python-geneset/blob/main/docs/user-guide.md"
+Documentation = "https://reedliu.github.io/python-geneset/"

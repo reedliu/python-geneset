@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ site.description | escape }}">
+  <link rel="canonical" href="{{ '/' | absolute_url }}">
+  <link rel="icon" href="{{ '/python-geneset-hex.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/guide.css' | relative_url }}">
+  <title>{{ site.title | escape }} User Guide</title>
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to guide</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <img src="{{ '/python-geneset-hex.svg' | relative_url }}" width="36" height="42" alt="">
+        Python-geneset
+      </a>
+      <nav aria-label="Project">
+        <a href="https://github.com/reedliu/python-geneset">GitHub</a>
+        <a href="https://pypi.org/project/geneset/">PyPI</a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <nav aria-label="Guide contents">
+        <a href="#install">1. Install</a>
+        <a href="#find-collections">2. Find a collection</a>
+        <a href="#inspect-pathways">3. Inspect a pathway</a>
+        <a href="#databases">Available databases</a>
+        <a href="#reopen-release">4. Save and reopen a release</a>
+        <a href="#custom-gene-sets">5. Read your own gene sets</a>
+      </nav>
+    </aside>
+    <main id="guide" tabindex="-1">{{ content }}</main>
+  </div>
+</body>
+</html>

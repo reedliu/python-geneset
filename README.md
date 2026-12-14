@@ -4,9 +4,9 @@
 
 [![PyPI](https://img.shields.io/pypi/v/geneset?logo=pypi&logoColor=white&cacheSeconds=300)](https://pypi.org/project/geneset/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#quick-start)
-[![Python User Guide](https://img.shields.io/badge/docs-Python_User_Guide-506176)](https://github.com/reedliu/python-geneset/blob/main/docs/user-guide.md)
+[![Python User Guide](https://img.shields.io/badge/docs-Python_User_Guide-506176)](https://reedliu.github.io/python-geneset/)
 
-Find gene sets by species, inspect pathway members, and save the annotation release you used. The Python package covers 19 published databases and also reads your own collections. [Python User Guide](https://github.com/reedliu/python-geneset/blob/main/docs/user-guide.md)
+Find gene sets by species, inspect pathway members, and save the annotation release you used. The Python package covers 19 published databases and also reads your own collections. [Python User Guide](https://reedliu.github.io/python-geneset/)
 
 ## Quick start
 
