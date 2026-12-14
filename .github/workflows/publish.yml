@@ -2,6 +2,11 @@ name: Build and publish geneset
 
 on:
   workflow_dispatch:
+    inputs:
+      retry_run:
+        description: ID of a completed release run with artifacts to upload again
+        type: string
+        required: false
   release:
     types: [published]
 
@@ -10,6 +15,7 @@ permissions:
 
 jobs:
   wheels:
+    if: github.event_name != 'workflow_dispatch' || inputs.retry_run == ''
     strategy:
       fail-fast: false
       matrix:
@@ -41,6 +47,7 @@ jobs:
           if-no-files-found: error
 
   source:
+    if: github.event_name != 'workflow_dispatch' || inputs.retry_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -69,16 +76,64 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
 
+  verify-retry:
+    if: github.event_name == 'workflow_dispatch' && inputs.retry_run != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify the original release run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.retry_run }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          api="repos/$GITHUB_REPOSITORY"
+          run=$(gh api "$api/actions/runs/$RUN_ID")
+          jq -e '
+            .event == "release" and .status == "completed" and
+            .conclusion == "failure" and .path == ".github/workflows/publish.yml"
+          ' <<< "$run"
+          tag=$(jq -r .head_branch <<< "$run")
+          [[ "$tag" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          sha=$(jq -r .head_sha <<< "$run")
+          [[ "$(gh api "$api/commits/$tag" --jq .sha)" == "$sha" ]]
+          gh api "$api/releases/tags/$tag" --jq '[.draft, .prerelease]' |
+            jq -e '. == [false, false]'
+          jobs=$(gh api "$api/actions/runs/$RUN_ID/jobs")
+          jq -e '
+            ([.jobs[] | select(.name == "source" or (.name | startswith("wheels ")))]
+              | length == 5 and all(.conclusion == "success"))
+            and any(.jobs[]; .name == "publish" and .conclusion == "failure")
+          ' <<< "$jobs"
+          gh api "$api/actions/runs/$RUN_ID/artifacts" |
+            jq -e '[.artifacts[] | select(.expired == false) | .name] | sort ==
+              ["source", "wheels-macos-15", "wheels-macos-15-intel", "wheels-ubuntu-latest", "wheels-windows-latest"]'
+
   publish:
-    if: github.event_name == 'release' && !github.event.release.prerelease
-    needs: [wheels, source]
+    if: |
+      always() && !cancelled() &&
+      ((github.event_name == 'release' && !github.event.release.prerelease &&
+        needs.wheels.result == 'success' && needs.source.result == 'success') ||
+       needs.verify-retry.result == 'success')
+    needs: [wheels, source, verify-retry]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      actions: read
       id-token: write
     steps:
       - uses: actions/download-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || inputs.retry_run == ''
         with:
           path: dist
           merge-multiple: true
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: actions/download-artifact@v4
+        if: inputs.retry_run != ''
+        with:
+          path: dist
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.retry_run }}
+      - uses: pypa/gh-action-pypi-publish@v1.14.3

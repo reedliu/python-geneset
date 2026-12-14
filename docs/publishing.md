@@ -24,3 +24,5 @@
 The workflow builds wheels for CPython 3.10–3.14 on Linux x86-64, Intel and Apple Silicon Macs, and Windows x86-64. The source distribution includes the native reader and its dependencies. CPython 3.9 uses the source distribution and needs a C/C++ compiler.
 
 For later releases, increment the version, verify the build, and publish a matching GitHub release. The publisher settings carry forward to the new version.
+
+If a release run builds all distributions and fails during upload, run **Build and publish geneset** on `main` with that run's numeric ID in `retry_run`. The workflow checks the release and its build artifacts before retrying.
