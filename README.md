@@ -1,5 +1,6 @@
 # geneset for Python
 
+[![PyPI](https://img.shields.io/pypi/v/geneset?logo=pypi&logoColor=white)](https://pypi.org/project/geneset/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](#quick-start)
 [![GSEApy workflow](https://img.shields.io/badge/GSEApy-workflow-2B7A78)](docs/user-guide.md#3-run-enrichment-locally)
 [![Python User Guide](https://img.shields.io/badge/docs-Python_User_Guide-506176)](docs/user-guide.md)
@@ -8,10 +9,10 @@ Find gene sets for your species and use them in Python enrichment workflows. Pyt
 
 ## Quick start
 
-Use CPython 3.9 or newer and a C/C++ compiler to install from GitHub.
+Use CPython 3.9 or newer. Prebuilt wheels cover CPython 3.10–3.14 on Linux x86-64, Intel and Apple Silicon Macs, and Windows x86-64. Installing from source requires a C/C++ compiler.
 
 ```bash
-python -m pip install --upgrade "git+https://github.com/reedliu/python-geneset.git"
+python -m pip install --upgrade geneset
 ```
 
 ```python

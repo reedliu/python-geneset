@@ -6,10 +6,10 @@ Follow a human airway smooth muscle RNA-seq example from differential expression
 
 ## 1. Install and download the example
 
-Run these commands in a terminal. Installation from GitHub uses Git and a C/C++ compiler and requires CPython 3.9 or newer.
+Run this command in a terminal with CPython 3.9 or newer.
 
 ```bash
-python -m pip install "git+https://github.com/reedliu/python-geneset.git" "gseapy==1.1.11" pandas "scipy>=1.11"
+python -m pip install geneset "gseapy==1.1.11" pandas "scipy>=1.11"
 ```
 
 Save the example TSV to your working folder, then run the Python blocks in order in a Python session or notebook. For your own experiment, use the full tested table with one row per gene, including genes that did not reach your significance threshold. [Download airway-de.tsv](https://raw.githubusercontent.com/reedliu/python-geneset/main/docs/airway-de.tsv)
@@ -168,5 +168,5 @@ custom.write_gmt("combined.gmt")
 Use `read_sets("my-folder")` to read supported files at the top level of a folder. Repeated set IDs from different files get a filename prefix. A pandas DataFrame or a list of row dictionaries also works. Install the Excel extra for `.xlsx` and `.xls`. Use `sheet="Signatures"` to choose a worksheet by name or `sheet=2` for the second worksheet.
 
 ```bash
-python -m pip install "geneset[excel] @ git+https://github.com/reedliu/python-geneset.git"
+python -m pip install "geneset[excel]"
 ```
